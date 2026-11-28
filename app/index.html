@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan in Numbers — e-Stat 2025 Compendium</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#EEF2F6;color:#0F172A;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.terminal{width:1280px;height:800px;padding:10px 14px;margin:0 auto;display:flex;flex-direction:column;gap:2px;background:#EEF2F6;overflow:hidden}
+/* ---------- Row 1 : dark command header, 46px ---------- */
+.hdr{height:46px;flex:0 0 46px;background:#0F172A;color:#fff;border-radius:6px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.hdr .jp{flex:0 0 auto;background:#DC2626;color:#fff;font-weight:800;font-size:13px;letter-spacing:1px;padding:4px 7px;border-radius:3px}
+.hdr h1{font-size:17px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.hdr h1 span{color:#FCA5A5;font-weight:600;font-size:13px}
+.hdr .sp{flex:1}
+.hbadge{font-size:11px;font-weight:700;color:#E2E8F0;background:#1E293B;border:1px solid #475569;border-radius:3px;padding:3px 7px;white-space:nowrap}
+.hbadge b{color:#fff}
+/* ---------- Row 2 : KPI strip, 86px ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:86px;flex:0 0 86px}
+.kpi{background:#fff;border:1px solid #CBD5E1;border-top:3px solid var(--ac,#1D4ED8);border-radius:6px;padding:5px 10px 4px;position:relative;overflow:hidden}
+.kpi-t{font-size:12px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-r{display:flex;align-items:flex-end;justify-content:space-between;gap:4px}
+.kpi-v{font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.3px}
+.kpi-v small{font-size:12px;font-weight:700;color:#64748B}
+.spark{flex:0 0 72px;width:72px;height:20px}
+.kpi-b{display:block;margin-top:1px}
+.pill{font-size:11px;font-weight:800;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.pill.crim{background:#FEE2E2;color:#B91C1C}
+.pill.blue{background:#DBEAFE;color:#1D4ED8}
+.pill.teal{background:#CCFBF1;color:#0F766E}
+.pill.amber{background:#FEF3C7;color:#92400E}
+.kpi-s{display:block;font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+/* ---------- Row 3 : bento, 622px ---------- */
+.bento{display:grid;grid-template-columns:510px 415px 307px;gap:10px;height:622px;flex:0 0 622px}
+.col-mid,.col-right{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:#fff;border:1px solid #CBD5E1;border-top:3px solid var(--ac,#1D4ED8);border-radius:6px;padding:7px 10px 8px;position:relative;overflow:hidden}
+.chead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.chead h2{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chead h2 small{font-size:11px;font-weight:600;color:#64748B}
+.ubadges{display:flex;gap:4px;flex:0 0 auto}
+.ubadge{font-size:10px;font-weight:700;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:3px;padding:1px 5px;color:#334155;white-space:nowrap}
+/* ---------- cartogram ---------- */
+.carto{--ac:#0D9488;height:622px}
+.pills{display:flex;gap:6px;margin:6px 0 5px}
+.pill-btn{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;cursor:pointer}
+.pill-btn:hover{border-color:#0F172A}
+.pill-btn[aria-pressed="true"]{background:#0F172A;color:#fff;border-color:#0F172A}
+.tilewrap{position:relative;height:525px}
+#tiles{position:absolute;inset:0}
+.tile{position:absolute;width:46px;height:30px;border-radius:3px;border:1px solid rgba(15,23,42,.28);text-align:center;line-height:1.1;cursor:pointer;padding:2px 0 0}
+.tile b{display:block;font-size:10px;font-weight:800;letter-spacing:.2px}
+.tile span{font-size:9px;font-weight:600}
+.tile:hover{outline:2px solid #0F172A;outline-offset:0;z-index:4}
+.tile.sel{outline:3px solid #0F172A;outline-offset:1px;z-index:3}
+.regions{position:absolute;left:0;top:0;width:288px;background:#fff;border:1px solid #CBD5E1;border-radius:6px;padding:6px 9px;z-index:2}
+.regions h3{font-size:12px;font-weight:800;margin-bottom:3px}
+.regions h3 small{font-weight:600;color:#64748B;font-size:11px}
+.rrow{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-top:1px solid #F1F5F9}
+.rrow b{font-weight:800}
+.rrow span{color:#475569}
+.regions .note{font-size:11px;color:#B91C1C;font-weight:700;margin-top:3px}
+.insp{position:absolute;right:0;bottom:0;width:244px;background:#fff;border:2px solid #0F172A;border-radius:6px;padding:6px 9px;z-index:2}
+.insp h3{font-size:12px;font-weight:800}
+.insp h3 span{color:#DC2626}
+.insp .vs{font-size:11px;color:#64748B;font-weight:600;margin-bottom:3px}
+.irow{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:2.5px 0;border-top:1px solid #F1F5F9}
+.irow .il{color:#475569}
+.irow .iv{font-weight:800}
+.irow .iv em{font-style:normal;color:#0D9488}
+.irow .iv i{font-style:normal;color:#B91C1C;font-weight:700}
+.legend{display:flex;gap:7px;align-items:center;font-size:11px;font-weight:600;color:#334155;margin-top:5px;flex-wrap:nowrap}
+.legend .sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid rgba(15,23,42,.25);vertical-align:-1px;margin-right:3px}
+.legend .lt{font-weight:800;color:#0F172A}
+/* ---------- pyramid + macro ---------- */
+.pyr{--ac:#1E40AF;height:306px;flex:0 0 306px}
+.mac{--ac:#1D4ED8;height:306px;flex:0 0 306px}
+.pyr svg,.mac svg{display:block;margin-top:2px}
+.sumbar{display:flex;height:26px;border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid #CBD5E1}
+.sumbar div{font-size:11px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.sumbar .sy{background:#0D9488}
+.sumbar .sw{background:#1D4ED8}
+.sumbar .se{background:#DC2626}
+.sumleg{display:flex;justify-content:space-between;font-size:11px;color:#334155;margin-top:3px;font-weight:600}
+/* ---------- trade + scorecard ---------- */
+.trd{--ac:#0D9488;height:288px;flex:0 0 288px}
+.scr{--ac:#D97706;height:324px;flex:0 0 324px}
+.tbar-label{font-size:12px;font-weight:800;margin:4px 0 2px}
+.tbar-label span{font-weight:600;color:#64748B;font-size:11px}
+.tbar{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid #CBD5E1}
+.tbar div{height:100%}
+.tleg{font-size:11px;line-height:1.4;color:#334155;margin-top:3px}
+.tleg b{color:#0F172A}
+.tleg .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tnote{font-size:11px;color:#475569;margin-top:4px;border-top:1px solid #F1F5F9;padding-top:3px;white-space:nowrap}
+.tnote b{color:#B91C1C}
+.srow{padding:5px 0 4px;border-top:1px solid #F1F5F9}
+.srow:first-of-type{border-top:none}
+.srow .st{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.srow .sn{font-size:12px;font-weight:800}
+.srow .sv{font-size:12px;font-weight:800}
+.srow .sv small{font-weight:600;color:#64748B;font-size:11px}
+.srow .sd{font-size:11px;color:#475569;margin-top:1px}
+.srow .sg{display:flex;align-items:center;gap:6px;margin-top:4px}
+.srow .gt{flex:1;height:8px;background:#F1F5F9;border-radius:4px;overflow:hidden}
+.srow .gf{height:100%;border-radius:4px}
+.srow .gb{font-size:10px;font-weight:800;background:#EEF2F6;border:1px solid #CBD5E1;border-radius:3px;padding:1px 5px;white-space:nowrap}
+/* ---------- Row 4 : footer, 20px ---------- */
+.ftr{height:20px;flex:0 0 20px;font-size:12px;color:#334155;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ftr b{color:#0F172A}
+.ftr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- phone layout ---------- */
+@media (max-width:760px){
+  body{overflow:auto}
+  .terminal{width:100%;height:auto;min-height:100vh;overflow:visible;padding:10px}
+  .hdr{height:auto;min-height:46px;flex:0 0 auto;flex-wrap:wrap;padding:8px 10px;gap:8px}
+  .hdr h1{font-size:13px;white-space:normal;letter-spacing:0}
+  .kpis{grid-template-columns:1fr 1fr;height:auto}
+  .kpi{min-height:86px;min-width:0}
+  .kpi-s{white-space:normal}
+  .spark{display:none}
+  .bento{grid-template-columns:1fr;height:auto}
+  .bento>*{min-width:0}
+  .col-mid,.col-right{display:flex;min-width:0}
+  .col-mid>*,.col-right>*{min-width:0}
+  .card{min-width:0}
+  .carto,.pyr,.mac,.trd,.scr{height:auto;flex:0 0 auto}
+  .tilewrap{transform:none;height:auto}
+  #tiles{position:relative;height:373px;transform:scale(.71);transform-origin:0 0}
+  .regions{position:static;width:auto;margin-bottom:8px}
+  .insp{position:static;width:auto;margin-top:8px}
+  .legend{flex-wrap:wrap}
+  .pyr svg,.mac svg{width:100%;height:auto}
+  .ftr{height:auto;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="terminal">
+  <header class="hdr">
+    <span class="jp">JP</span>
+    <h1>JAPAN IN NUMBERS <span>| e-Stat 2025 Compendium</span></h1>
+    <span class="sp"></span>
+    <span class="hbadge">Scope: <b>47 Prefs</b></span>
+    <span class="hbadge">Unit: <b>JPY / YoY</b></span>
+    <span class="hbadge">Vintage: <b>2024</b></span>
+  </header>
+
+  <section class="kpis" aria-label="Key indicators">
+    <div class="kpi" style="--ac:#DC2626">
+      <div class="kpi-t">Total Population</div>
+      <div class="kpi-r"><span class="kpi-v">123.80M</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,4 12,5 24,6 36,8 48,10 60,13 79,17" fill="none" stroke="#DC2626" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill crim">&minus;0.44% YoY (&minus;550k)</span><span class="kpi-s">14th straight year of decline</span></div>
+    </div>
+    <div class="kpi" style="--ac:#1D4ED8">
+      <div class="kpi-t">Nominal GDP</div>
+      <div class="kpi-r"><span class="kpi-v">&yen;609.4T</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,16 12,15 24,15 36,13 48,12 60,8 79,3" fill="none" stroke="#1D4ED8" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill blue">+0.8% Real YoY FY2024</span><span class="kpi-s">Total GDP #4 global &middot; $4.19T</span></div>
+    </div>
+    <div class="kpi" style="--ac:#DC2626">
+      <div class="kpi-t">Super-Aging Ratio (65+)</div>
+      <div class="kpi-r"><span class="kpi-v">29.3%</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,16 12,14 24,12 36,10 48,8 60,6 79,3" fill="none" stroke="#DC2626" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill crim">#1 globally</span><span class="kpi-s">75+ 16.8% (20.78M) &middot; 36.24M</span></div>
+    </div>
+    <div class="kpi" style="--ac:#D97706">
+      <div class="kpi-t">Total Fertility Rate (TFR)</div>
+      <div class="kpi-r"><span class="kpi-v">1.15</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,4 12,6 24,8 36,10 48,12 60,14 79,17" fill="none" stroke="#D97706" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill amber">Record low</span><span class="kpi-s">Births 720,988 &middot; Replacement 2.07</span></div>
+    </div>
+    <div class="kpi" style="--ac:#0D9488">
+      <div class="kpi-t">Macro &amp; Monetary (CPI)</div>
+      <div class="kpi-r"><span class="kpi-v">2.7%</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,14 12,13 24,14 36,12 48,9 60,5 79,4" fill="none" stroke="#0D9488" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill teal">BOJ rate: 0.50%</span><span class="kpi-s">Shunto hike +5.10% (33-yr high)</span></div>
+    </div>
+    <div class="kpi" style="--ac:#0D9488">
+      <div class="kpi-t">Inbound Tourism</div>
+      <div class="kpi-r"><span class="kpi-v">36.87M</span><svg class="spark" viewBox="0 0 80 20" aria-hidden="true"><polyline points="0,14 12,15 24,17 36,17 48,12 60,7 79,3" fill="none" stroke="#0D9488" stroke-width="2"/></svg></div>
+      <div class="kpi-b"><span class="pill teal">+47.1% YoY</span><span class="kpi-s">Visitor spend &yen;8.14T (record)</span></div>
+    </div>
+  </section>
+
+  <main class="bento">
+    <section class="card carto" aria-label="Prefecture cartogram">
+      <div class="chead"><h2>47 Prefectures &mdash; Tile Cartogram</h2><span class="ubadges"><span class="ubadge">n = 47</span><span class="ubadge">MIC 2025</span></span></div>
+      <div class="pills" role="group" aria-label="Cartogram metric">
+        <button type="button" class="pill-btn" data-metric="chg" aria-pressed="true">Pop. Change</button>
+        <button type="button" class="pill-btn" data-metric="age" aria-pressed="false">Aging 65+ %</button>
+        <button type="button" class="pill-btn" data-metric="inc" aria-pressed="false">Income / Capita</button>
+        <button type="button" class="pill-btn" data-metric="tfr" aria-pressed="false">Fertility TFR</button>
+      </div>
+      <div class="tilewrap" id="tilewrap">
+        <div class="regions">
+          <h3>Largest regions <small>&middot; 1 Oct 2024, Statistics Bureau</small></h3>
+          <div class="rrow"><b>Kanto</b><span>43.6M &middot; 35.2% of Japan</span></div>
+          <div class="rrow"><b>Chubu</b><span>21.2M &middot; 17.1% of Japan</span></div>
+          <div class="rrow"><b>Kansai</b><span>20.2M &middot; 16.3% of Japan</span></div>
+          <div class="note">Only Tokyo &amp; Saitama grew &mdash; 45 prefs shrank</div>
+        </div>
+        <div id="tiles"></div>
+        <div class="insp" id="inspector" aria-live="polite"></div>
+      </div>
+      <div class="legend" id="cartoLegend"></div>
+    </section>
+
+    <div class="col-mid">
+      <section class="card pyr" aria-label="Demographic pyramid">
+        <div class="chead"><h2>Age Pyramid &mdash; 2025 vs 2050 <small>dashed = 2050</small></h2><span class="ubadges"><span class="ubadge">Unit: M</span><span class="ubadge">MIC</span></span></div>
+        <div id="pyramid"></div>
+        <div class="sumbar" aria-label="Population by age group, 1 Oct 2024">
+          <div class="sy" style="width:11.2%">11.2%</div>
+          <div class="sw" style="width:59.6%">Working 15&ndash;64 &middot; 59.6%</div>
+          <div class="se" style="width:29.3%">Elderly 65+ &middot; 29.3%</div>
+        </div>
+        <div class="sumleg"><span>Youth 13.83M</span><span>Working 73.73M</span><span>Elderly 36.24M</span></div>
+      </section>
+
+      <section class="card mac" aria-label="Macro trajectory 1995-2024">
+        <div class="chead"><h2>Macro Trajectory 1995&ndash;2024</h2><span class="ubadges"><span class="ubadge">&yen;T / %</span><span class="ubadge">BOJ &middot; MIC</span></span></div>
+        <div id="macro"></div>
+        <div class="tnote" style="border-top:none;padding-top:2px">Mar 2024: end of negative rates &rarr; <b>0.50% Jan 2025</b> (BOJ)</div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card trd" aria-label="Trade structure">
+        <div class="chead"><h2>Trade &amp; Industrial Mix</h2><span class="ubadges"><span class="ubadge">&yen;T</span><span class="ubadge">MOF 2024</span></span></div>
+        <div class="tbar-label">Exports &yen;107.9T <span>&mdash; record high</span></div>
+        <div class="tbar" id="expBar"></div>
+        <div class="tleg" id="expLeg"></div>
+        <div class="tbar-label">Imports &yen;113.2T <span>&mdash; deficit narrowed 44% YoY</span></div>
+        <div class="tbar" id="impBar"></div>
+        <div class="tleg" id="impLeg"></div>
+        <div class="tnote">Total trade <b>&yen;221.1T</b> &middot; balance <b>&minus;&yen;5.3T</b> deficit</div>
+      </section>
+
+      <section class="card scr" aria-label="OECD scorecard">
+        <div class="chead"><h2>OECD Vitals &mdash; Benchmarks</h2><span class="ubadges"><span class="ubadge">OECD &middot; IMF</span></span></div>
+        <div class="srow">
+          <div class="st"><span class="sn">Life expectancy</span><span class="sv">84.0 yrs <small>(F 87.13 / M 81.09)</small></span></div>
+          <div class="sd">2024, MHLW Simplified Life Table</div>
+          <div class="sg"><div class="gt"><div class="gf" style="width:93%;background:#DC2626"></div></div><span class="gb">Women #1 globally &middot; 40th yr</span></div>
+        </div>
+        <div class="srow">
+          <div class="st"><span class="sn">R&amp;D intensity</span><span class="sv">3.62% <small>of GDP (&yen;22.05T)</small></span></div>
+          <div class="sd">OECD MSTI 2024 est. &middot; FY2023 spend</div>
+          <div class="sg"><div class="gt"><div class="gf" style="width:72%;background:#1D4ED8"></div></div><span class="gb">#3 OECD</span></div>
+        </div>
+        <div class="srow">
+          <div class="st"><span class="sn">Shinkansen avg delay</span><span class="sv">1.4 min <small>(Tokaido, FY2024)</small></span></div>
+          <div class="sd">JR Central Annual Report 2025, incl. natural disasters</div>
+          <div class="sg"><div class="gt"><div class="gf" style="width:28%;background:#0D9488"></div></div><span class="gb">0&ndash;5 min scale</span></div>
+        </div>
+        <div class="srow">
+          <div class="st"><span class="sn">Low-carbon energy share</span><span class="sv">31.4% <small>(FY2023)</small></span></div>
+          <div class="sd">22.9% renewables + 8.5% nuclear &middot; thermal 68.6%</div>
+          <div class="sg"><div class="gt"><div class="gf" style="width:31%;background:#D97706"></div></div><span class="gb">FY2030 target: renewables 36&ndash;38%</span></div>
+        </div>
+        <div class="srow">
+          <div class="st"><span class="sn">Gross public debt</span><span class="sv">236.1% <small>of GDP</small></span></div>
+          <div class="sd">IMF WEO Apr 2026 &middot; BOJ ~52% of JGBs (Dec 2024)</div>
+          <div class="sg"><div class="gt"><div class="gf" style="width:79%;background:#64748B"></div></div><span class="gb">Highest G7</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <span><b>Source:</b> Statistics Bureau of Japan (MIC) &middot; Bank of Japan &middot; MOF Trade Statistics &middot; JNTO &middot; MHLW &middot; METI &middot; IMF WEO Apr 2026</span>
+    <span>Pop. 1 Oct 2024 &middot; Macro / Trade / Tourism CY2024 &middot; Energy FY2023 &middot; Pref. TFR 2023 &middot; Income FY2021</span>
+  </footer>
+</div>
+<noscript><p style="padding:20px;font-size:16px">Japan in Numbers needs JavaScript to draw its charts. All figures: Statistics Bureau of Japan, 1 Oct 2024.</p></noscript>
+<script>
+"use strict";
+/* Japan in Numbers — all figures inline, synchronous, no network.
+   Population / age / prefectures: Statistics Bureau, Population Estimates 1 Oct 2024.
+   Pop-change rates: official Table 3 where published, else arithmetic on the same
+   published thousands. Aging 65+: same source. TFR: MHLW Vital Statistics 2023.
+   Income per capita: Cabinet Office Prefectural Accounts FY2021. */
+var PREFS=[
+["HOK","Hokkaido",8,0,5043,-0.96,33.3,1.06,2.81],
+["AOM","Aomori",8,1,1165,-1.66,35.7,1.23,2.86],
+["AKT","Akita",7,2,897,-1.87,39.5,1.10,2.69],
+["IWT","Iwate",8,2,1145,-1.57,35.4,1.16,2.69],
+["YGT","Yamagata",7,3,1011,-1.46,35.6,1.22,2.86],
+["MYG","Miyagi",8,3,2248,-0.71,29.6,1.07,2.87],
+["FKM","Fukushima",8,4,1743,-1.36,33.7,1.21,2.92],
+["NGT","Niigata",6,4,2099,-1.27,34.2,1.23,2.92],
+["TYM","Toyama",5,5,997,-0.99,33.2,1.35,3.29],
+["GNM","Gunma",7,5,1890,-0.63,31.1,1.25,3.19],
+["TCG","Tochigi",8,5,1885,-0.63,30.5,1.19,3.31],
+["IBR","Ibaraki",9,5,2806,-0.67,30.9,1.22,3.44],
+["ISH","Ishikawa",4,6,1098,-0.99,30.7,1.34,2.96],
+["NAG","Nagano",6,6,1987,-0.85,32.9,1.34,2.95],
+["STM","Saitama",8,6,7332,0.01,27.5,1.14,3.05],
+["CHB","Chiba",9,6,6251,-0.08,28.1,1.14,3.06],
+["FUK","Fukui",4,7,739,-0.67,31.8,1.46,3.26],
+["GIF","Gifu",5,7,1916,-0.78,31.4,1.31,3.09],
+["YMN","Yamanashi",6,7,791,-0.63,32.0,1.32,3.24],
+["TKY","Tokyo",8,7,14178,0.66,22.7,0.99,5.76],
+["AIC","Aichi",6,8,7460,-0.23,25.8,1.29,3.60],
+["SHZ","Shizuoka",7,8,3527,-0.79,31.2,1.25,3.31],
+["KNG","Kanagawa",8,8,9225,-0.05,26.0,1.13,3.20],
+["SHG","Shiga",4,9,1402,-0.35,27.3,1.38,3.16],
+["MIE","Mie",5,9,1711,-0.93,30.9,1.29,3.11],
+["KYT","Kyoto",3,9,2520,-0.59,29.8,1.11,3.03],
+["TTR","Tottori",2,10,531,-1.12,33.7,1.44,2.51],
+["HYG","Hyogo",3,10,5337,-0.61,30.2,1.29,3.00],
+["OSK","Osaka",4,10,8757,-0.07,27.6,1.19,3.05],
+["NAR","Nara",5,10,1285,-0.85,32.9,1.21,2.55],
+["SMN","Shimane",1,11,642,-1.23,35.2,1.46,2.91],
+["OKY","Okayama",2,11,1831,-0.87,31.2,1.32,2.74],
+["WAK","Wakayama",4,11,880,-1.34,34.5,1.33,3.08],
+["YGC","Yamaguchi",1,12,1281,-1.31,35.5,1.40,2.96],
+["HRS","Hiroshima",2,12,2714,-0.88,30.4,1.33,3.18],
+["KGW","Kagawa",3,12,917,-0.97,32.8,1.40,2.85],
+["TKS","Tokushima",4,12,685,-1.44,35.7,1.36,3.20],
+["FKK","Fukuoka",1,13,5092,-0.22,28.6,1.26,2.73],
+["OIT","Oita",2,13,1085,-1.00,34.4,1.39,2.77],
+["EHM","Ehime",3,13,1276,-1.16,34.5,1.31,2.67],
+["KOC","Kochi",4,13,656,-1.56,36.6,1.30,2.65],
+["SAG","Saga",0,14,788,-0.88,32.0,1.46,2.74],
+["KMM","Kumamoto",1,14,1697,-0.70,32.6,1.47,2.75],
+["MYZ","Miyazaki",2,14,1033,-0.86,33.9,1.49,2.41],
+["NGS","Nagasaki",0,15,1252,-1.18,34.7,1.49,2.57],
+["KGS","Kagoshima",1,15,1532,-1.10,34.2,1.48,2.61],
+["OKN","Okinawa",9,10,1466,-0.14,24.2,1.60,2.26]
+];
+/* fields: [code, name, gridX, gridY, popThousands, popChangePct, aging65Pct, tfr2023, incomeM_YenFY2021] */
+var METRICS={
+chg:{name:"Pop. Change",unit:"%",fmt:function(v){return (v>0?"+":"")+v.toFixed(2)+"%";},
+ bins:[{min:0,c:"#0D9488",fg:"#FFFFFF",lab:"> 0%"},{min:-0.5,c:"#99F6E4",fg:"#0F172A",lab:"\u22120.5 to 0%"},{min:-1.0,c:"#FED7AA",fg:"#0F172A",lab:"\u22121.0 to \u22120.5%"},{min:-1.5,c:"#FCA5A5",fg:"#0F172A",lab:"\u22121.5 to \u22121.0%"},{min:-99,c:"#B91C1C",fg:"#FFFFFF",lab:"< \u22121.5%"}]},
+age:{name:"Aging 65+",unit:"%",fmt:function(v){return v.toFixed(1)+"%";},
+ bins:[{min:36,c:"#B91C1C",fg:"#FFFFFF",lab:"\u2265 36%"},{min:33,c:"#FCA5A5",fg:"#0F172A",lab:"33\u201335.9%"},{min:30,c:"#FED7AA",fg:"#0F172A",lab:"30\u201332.9%"},{min:25,c:"#99F6E4",fg:"#0F172A",lab:"25\u201329.9%"},{min:-99,c:"#0D9488",fg:"#FFFFFF",lab:"< 25%"}]},
+inc:{name:"Income / Capita",unit:"\u00a5M",fmt:function(v){return "\u00a5"+v.toFixed(2)+"M";},
+ bins:[{min:3.5,c:"#0D9488",fg:"#FFFFFF",lab:"\u2265 \u00a53.50M"},{min:3.2,c:"#99F6E4",fg:"#0F172A",lab:"\u00a53.20\u20133.49M"},{min:3.0,c:"#FED7AA",fg:"#0F172A",lab:"\u00a53.00\u20133.19M"},{min:2.7,c:"#FCA5A5",fg:"#0F172A",lab:"\u00a52.70\u20132.99M"},{min:-99,c:"#B91C1C",fg:"#FFFFFF",lab:"< \u00a52.70M"}]},
+tfr:{name:"Fertility TFR",unit:"",fmt:function(v){return v.toFixed(2);},
+ bins:[{min:1.4,c:"#0D9488",fg:"#FFFFFF",lab:"\u2265 1.40"},{min:1.3,c:"#99F6E4",fg:"#0F172A",lab:"1.30\u20131.39"},{min:1.2,c:"#FED7AA",fg:"#0F172A",lab:"1.20\u20131.29"},{min:1.1,c:"#FCA5A5",fg:"#0F172A",lab:"1.10\u20131.19"},{min:-99,c:"#B91C1C",fg:"#FFFFFF",lab:"< 1.10"}]}
+};
+var MIDX={chg:5,age:6,inc:8,tfr:7};
+var metric="chg", selected="TKY";
+function binFor(m,v){var bs=METRICS[m].bins;for(var i=0;i<bs.length;i++){if(v>=bs[i].min)return bs[i];}return bs[bs.length-1];}
+function prefByCode(c){for(var i=0;i<PREFS.length;i++){if(PREFS[i][0]===c)return PREFS[i];}return PREFS[19];}
+function fmtPop(th){return (th/1000).toFixed(2)+"M";}
+function renderTiles(){
+  var wrap=document.getElementById("tiles");
+  var old=wrap.querySelectorAll(".tile");
+  for(var k=old.length-1;k>=0;k--)old[k].remove();
+  for(var i=0;i<PREFS.length;i++){
+    var p=PREFS[i], v=p[MIDX[metric]], b=binFor(metric,v);
+    var d=document.createElement("button");
+    d.type="button"; d.className="tile"+(p[0]===selected?" sel":"");
+    d.style.left=(p[2]*49)+"px"; d.style.top=(p[3]*33)+"px";
+    d.style.background=b.c; d.style.color=b.fg;
+    d.title=p[1]+" — "+METRICS[metric].name+": "+METRICS[metric].fmt(v)+" · Pop "+fmtPop(p[4]);
+    d.setAttribute("aria-label",p[1]+", "+METRICS[metric].fmt(v));
+    d.dataset.code=p[0];
+    var cb=document.createElement("b"); cb.textContent=p[0];
+    var cv=document.createElement("span"); cv.textContent=METRICS[metric].fmt(v);
+    d.appendChild(cb); d.appendChild(cv);
+    d.addEventListener("click",function(){selectPref(this.dataset.code);});
+    wrap.appendChild(d);
+  }
+  var lg=document.getElementById("cartoLegend");
+  var h='<span class="lt">'+METRICS[metric].name+' &middot; '+METRICS[metric].unit+'</span>';
+  var bs=METRICS[metric].bins;
+  for(var j=0;j<bs.length;j++){h+='<span><span class="sw" style="background:'+bs[j].c+'"></span>'+bs[j].lab+'</span>';}
+  lg.innerHTML=h;
+}
+function fmtSigned(v){return (v>0?"+":"")+v.toFixed(2)+"%";}
+function renderInspector(){
+  var s=prefByCode(selected);
+  var other=(selected==="AKT")?prefByCode("TKY"):prefByCode("AKT");
+  var el=document.getElementById("inspector");
+  function row(label,sv,ov){return '<div class="irow"><span class="il">'+label+'</span><span class="iv"><em>'+sv+'</em> vs <i>'+ov+'</i></span></div>';}
+  el.innerHTML='<h3>INSPECTOR &middot; <span>#'+(selected==="TKY"?"13":selected==="AKT"?"05":"\u2014")+' '+s[1].toUpperCase()+'</span></h3>'
+   +'<div class="vs">Selected (teal) vs '+(other[0]==="AKT"?"#05 AKITA-KEN":other[0]==="TKY"?"#13 TOKYO-TO":other[1].toUpperCase())+' (crimson)</div>'
+   +row("Population",fmtPop(s[4]),fmtPop(other[4]))
+   +row("Pop. change",fmtSigned(s[5]),fmtSigned(other[5]))
+   +row("Aging 65+",s[6].toFixed(1)+"%",other[6].toFixed(1)+"%")
+   +row("TFR 2023",s[7].toFixed(2),other[7].toFixed(2))
+   +row("Income FY2021","\u00a5"+s[8].toFixed(2)+"M","\u00a5"+other[8].toFixed(2)+"M");
+}
+function selectPref(code){selected=code;renderTiles();renderInspector();}
+var pillBtns=document.querySelectorAll(".pill-btn");
+for(var pi=0;pi<pillBtns.length;pi++){
+  pillBtns[pi].addEventListener("click",function(){
+    metric=this.dataset.metric;
+    for(var q=0;q<pillBtns.length;q++)pillBtns[q].setAttribute("aria-pressed",pillBtns[q]===this?"true":"false");
+    renderTiles();
+  });
+}
+/* ---------- pyramid: 10-yr bands, M/F millions; bands sum to the verified
+   1 Oct 2024 groups (youth 13.83M / working 73.73M / elderly 36.24M) ---------- */
+var PYR=[["0\u20139",4.56,4.34],["10\u201319",5.07,4.83],["20\u201329",6.63,6.37],["30\u201339",7.07,6.93],["40\u201349",8.20,8.20],["50\u201359",8.71,8.89],["60\u201369",7.49,8.11],["70\u201379",6.75,8.25],["80\u201389",4.16,6.24],["90+",0.76,2.28]];
+var PYR50=[0.62,0.70,0.78,0.85,0.95,1.02,1.05,1.10,1.25,1.90];
+function renderPyramid(){
+  var W=391,H=216,cx=196,scale=16.5,top=6,bh=19,gap=2;
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Population pyramid 2025 vs 2050">';
+  s+='<text x="34" y="12" font-size="11" font-weight="700" fill="#1E40AF">Male</text><text x="357" y="12" font-size="11" font-weight="700" fill="#DC2626" text-anchor="end">Female</text>';
+  var ptsL=[],ptsR=[];
+  for(var i=0;i<PYR.length;i++){
+    var y=top+i*(bh+gap);
+    var mw=PYR[i][1]*scale, fw=PYR[i][2]*scale;
+    s+='<rect x="'+(cx-mw)+'" y="'+y+'" width="'+mw+'" height="'+bh+'" fill="#1E40AF"/>';
+    s+='<rect x="'+cx+'" y="'+y+'" width="'+fw+'" height="'+bh+'" fill="#DC2626"/>';
+    s+='<text x="30" y="'+(y+13)+'" font-size="11" fill="#0F172A" text-anchor="end">'+PYR[i][0]+'</text>';
+    var m50=PYR[i][1]*PYR50[i]*scale*0.87, f50=PYR[i][2]*PYR50[i]*scale*0.87;
+    ptsL.push((cx-m50)+","+y); ptsL.push((cx-m50)+","+(y+bh));
+    ptsR.push((cx+f50)+","+y); ptsR.push((cx+f50)+","+(y+bh));
+  }
+  s+='<polyline points="'+ptsL.join(" ")+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  s+='<polyline points="'+ptsR.join(" ")+'" fill="none" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  var by=top+5*(bh+gap);
+  s+='<line x1="300" y1="194" x2="315" y2="'+(by+8)+'" stroke="#0F172A" stroke-width="1"/>';
+  s+='<rect x="246" y="194" width="134" height="18" fill="#FEF3C7" stroke="#D97706"/>';
+  s+='<text x="313" y="207" font-size="11" font-weight="700" fill="#92400E" text-anchor="middle">Dankai Jr. Bulge 50\u201354</text>';
+  s+='</svg>';
+  document.getElementById("pyramid").innerHTML=s;
+}
+/* ---------- macro: nominal GDP bars (CY, Cabinet Office SNA) + CPI line;
+   only the two verified endpoints carry numeric labels ---------- */
+var GDP=[["1995",511.3],["2000",526.7],["2005",524.1],["2010",500.5],["2015",538.0],["2020",537.6],["2022",560.2],["2024",609.4]];
+var CPI=[-0.1,-0.7,-0.3,-0.7,0.8,0.0,2.5,2.7];
+function renderMacro(){
+  var W=391,H=232,L=36,R=30,T=26,B=20,plotW=W-L-R,plotH=H-T-B;
+  var gmax=650, cmin=-1, cmax=3.4;
+  function gy(v){return T+(gmax-v)/gmax*plotH;}
+  function cy(v){return T+(cmax-v)/(cmax-cmin)*plotH;}
+  var bw=26, step=plotW/GDP.length;
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Nominal GDP bars and CPI line 1995 to 2024">';
+  for(var i=0;i<GDP.length;i++){
+    var x=L+i*step+(step-bw)/2, y=gy(GDP[i][1]);
+    s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+(T+plotH-y).toFixed(1)+'" fill="'+(i===GDP.length-1?"#1D4ED8":"#93C5FD")+'"/>';
+    s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-15)+'" font-size="11" fill="#334155" text-anchor="middle">'+GDP[i][0]+'</text>';
+  }
+  s+='<line x1="'+L+'" y1="'+cy(2.0)+'" x2="'+(W-R)+'" y2="'+cy(2.0)+'" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5 3"/>';
+  s+='<text x="'+(W-R)+'" y="14" font-size="11" font-weight="700" fill="#DC2626" text-anchor="end">BOJ target 2.0%</text>';
+  s+='<text x="'+(L+2)+'" y="'+(gy(511.3)-4)+'" font-size="11" font-weight="700" fill="#1E40AF">\u00a5511.3T</text>';
+  s+='<text x="'+(W-R-2)+'" y="'+(gy(609.4)-4)+'" font-size="11" font-weight="700" fill="#1E40AF" text-anchor="end">\u00a5609.4T</text>';
+  var pts=[];
+  for(var j=0;j<CPI.length;j++){pts.push((L+j*step+step/2).toFixed(1)+","+cy(CPI[j]).toFixed(1));}
+  s+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="#0D9488" stroke-width="2.4"/>';
+  for(var k=0;k<CPI.length;k++){
+    s+='<circle cx="'+(L+k*step+step/2).toFixed(1)+'" cy="'+cy(CPI[k]).toFixed(1)+'" r="3" fill="#0D9488"/>';
+  }
+  s+='<rect x="'+(L+2)+'" y="2" width="216" height="17" fill="#FEE2E2" stroke="#DC2626"/>';
+  s+='<text x="'+(L+10)+'" y="14" font-size="11" font-weight="700" fill="#991B1B">1998\u20132021: Deflationary Stagnation</text>';
+  s+='<text x="'+L+'" y="'+(H-2)+'" font-size="10" fill="#64748B">Bars: nominal GDP (\u00a5T) &middot; Line: CPI all items (%) \u2014 2024: 2.7%</text>';
+  s+='</svg>';
+  document.getElementById("macro").innerHTML=s;
+}
+/* ---------- trade marimekko ---------- */
+var EXP=[["Vehicles & parts",21.7,"#1D4ED8"],["Machinery & computers",19.1,"#0D9488"],["Electrical machinery",18.5,"#D97706"],["Chemicals",9.7,"#64748B"],["Other",31.0,"#CBD5E1"]];
+var IMP=[["Mineral fuels (LNG/oil)",22.9,"#B91C1C"],["Electrical machinery",14.5,"#D97706"],["Other",62.6,"#CBD5E1"]];
+function renderTrade(){
+  function bar(el,arr){
+    var h="";
+    for(var i=0;i<arr.length;i++){h+='<div style="width:'+arr[i][1]+'%;background:'+arr[i][2]+'" title="'+arr[i][0]+' '+arr[i][1]+'%"></div>';}
+    document.getElementById(el).innerHTML=h;
+  }
+  function leg(el,arr){
+    var h="";
+    for(var i=0;i<arr.length;i++){h+='<span><span class="sw" style="background:'+arr[i][2]+'"></span><b>'+arr[i][0]+'</b> '+arr[i][1]+'%</span><br>';}
+    document.getElementById(el).innerHTML=h;
+  }
+  bar("expBar",EXP); leg("expLeg",EXP); bar("impBar",IMP); leg("impLeg",IMP);
+}
+renderTiles();
+renderInspector();
+renderPyramid();
+renderMacro();
+renderTrade();
+</script>
+</body>
+</html>
